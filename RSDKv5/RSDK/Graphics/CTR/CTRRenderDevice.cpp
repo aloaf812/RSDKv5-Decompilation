@@ -12,6 +12,8 @@ u64 curFrame;
 u64 prevFrame;
 float msElapsed;
 
+static C3D_RenderTarget* mainRT;
+
 #define DISPLAY_TRANSFER_FLAGS \
     (GX_TRANSFER_FLIP_VERT(0) | GX_TRANSFER_OUT_TILED(0) | GX_TRANSFER_RAW_COPY(0) | \
     GX_TRANSFER_IN_FORMAT(GX_TRANSFER_FMT_RGB565) | GX_TRANSFER_OUT_FORMAT(GX_TRANSFER_FMT_RGB565) | \
@@ -32,7 +34,7 @@ bool RenderDevice::Init()
   gfxSetDoubleBuffering(GFX_TOP, true);
 
   C3D_Init(C3D_DEFAULT_CMDBUF_SIZE);
-  C3D_RenderTarget* mainRT = C3D_RenderTargetCreate(240, 400, GPU_RB_RGB565, -1);
+  mainRT = C3D_RenderTargetCreate(240, 400, GPU_RB_RGB565, -1);
   if (!mainRT) return false;
   C3D_RenderTargetSetOutput(mainRT, GFX_TOP, GFX_LEFT, DISPLAY_TRANSFER_FLAGS);
   
