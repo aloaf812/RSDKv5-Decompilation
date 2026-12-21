@@ -95,7 +95,8 @@ int32 RSDK_main(int32 argc, char **argv, void *linkLogicPtr)
   osSetSpeedupEnable(true);
 
   hidScanInput();
-  if (hidKeysDown() & KEY_SELECT)
+  //if (hidKeysDown() & KEY_SELECT)
+  if (true)  
     RSDK::printToConsole = true;
   else 
     RSDK::printToConsole = false;

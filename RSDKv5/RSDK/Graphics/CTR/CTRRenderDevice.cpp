@@ -1,3 +1,4 @@
+#include <citro3d.h>
 #define SCREEN_XSIZE_3DS (400)
 #define SCREEN_YSIZE_3DS (240)
 
@@ -10,6 +11,11 @@ static float msPerFrame = 1000.0f / SCREEN_REFRESH;
 u64 curFrame;
 u64 prevFrame;
 float msElapsed;
+
+#define DISPLAY_TRANSFER_FLAGS \
+    (GX_TRANSFER_FLIP_VERT(0) | GX_TRANSFER_OUT_TILED(0) | GX_TRANSFER_RAW_COPY(0) | \
+    GX_TRANSFER_IN_FORMAT(GX_TRANSFER_FMT_RGB565) | GX_TRANSFER_OUT_FORMAT(GX_TRANSFER_FMT_RGB565) | \
+    GX_TRANSFER_SCALING(GX_TRANSFER_SCALE_NO))
 
 bool RenderDevice::Init()
 {
@@ -25,6 +31,11 @@ bool RenderDevice::Init()
   gfxSetScreenFormat(GFX_TOP, GSP_RGB565_OES);
   gfxSetDoubleBuffering(GFX_TOP, true);
 
+  C3D_Init(C3D_DEFAULT_CMDBUF_SIZE);
+  mainRT = C3D_RenderTargetCreate(240, 400, GPU_RB_RGB565, -1);
+  if (!mainRT) return false;
+  C3D_RenderTargetSetOutput(mainRT, GFX_TOP, GFX_LEFT, DISPLAY_TRANSFER_FLAGS);
+  
   scanlines = (ScanlineInfo*) malloc(SCREEN_YSIZE_3DS * sizeof(ScanlineInfo));
   if (!scanlines)
     return false;
@@ -50,38 +61,13 @@ void RenderDevice::CopyFrameBuffer()
   return;
 }
 
-// https://github.com/JeffRuLz/Sonic-1-2-2013-Decompilation/blob/main/RSDKv4/3ds/3ds.cpp#L141
 void RenderDevice::FlipScreen()
 {
-  u16 *src = screens[0].frameBuffer;
-  u16 *dst = (uint16*) gfxGetFramebuffer(GFX_TOP, GFX_LEFT, 0, 0);
-
-  if (!CheckForFrameSkip()) {
-    switch (videoSettings.screenCount) {
-      default:
-      case 0:
-        // image/video buffer, break
-        break;
-      case 1:
-        for (int y = 0; y < SCREEN_YSIZE_3DS; y++) {
-          for (int x = 0; x < SCREEN_XSIZE_3DS; x++) {
-            dst[((x * 240) + (240 - y - 1))] = *src++;
-          }
-        }
-        break;
-
-      // the separate screens used for competition mode will likely 
-      // never be supported by the 3DS port
-      case 2:
-      case 3:
-      case 4:
-        break;
-    }
-
-    gfxFlushBuffers();
-    gfxSwapBuffers();
-    gspWaitForVBlank();
-  }
+  // does this thing even work?
+  C3D_FrameBegin(C3D_FRAME_SYNCDRAW);
+  C3D_RenderTargetClear(mainRT, C3D_CLEAR_ALL, 0xFF0000FF, 0);
+  C3D_FrameDrawOn(mainRT);
+  C3D_FrameEnd(0);
 }
 
 void RenderDevice::Release(bool32 isRefresh)
