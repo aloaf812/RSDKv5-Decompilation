@@ -32,7 +32,7 @@ bool RenderDevice::Init()
   gfxSetDoubleBuffering(GFX_TOP, true);
 
   C3D_Init(C3D_DEFAULT_CMDBUF_SIZE);
-  mainRT = C3D_RenderTargetCreate(240, 400, GPU_RB_RGB565, -1);
+  C3D_RenderTarget* mainRT = C3D_RenderTargetCreate(240, 400, GPU_RB_RGB565, -1);
   if (!mainRT) return false;
   C3D_RenderTargetSetOutput(mainRT, GFX_TOP, GFX_LEFT, DISPLAY_TRANSFER_FLAGS);
   
