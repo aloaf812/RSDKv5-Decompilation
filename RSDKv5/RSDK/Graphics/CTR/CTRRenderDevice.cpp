@@ -11,6 +11,10 @@ u64 curFrame;
 u64 prevFrame;
 float msElapsed;
 
+static C3D_RenderTarget* mainRT;
+
+#include <citro3d.h>
+
 bool RenderDevice::Init()
 {
   gfxInitDefault();
@@ -24,6 +28,10 @@ bool RenderDevice::Init()
 
   gfxSetScreenFormat(GFX_TOP, GSP_RGB565_OES);
   gfxSetDoubleBuffering(GFX_TOP, true);
+
+  C3D_Init(C3D_DEFAULT_CMDBUF_SIZE);
+  mainRT = C3D_RenderTargetCreate(240, 400, GPU_RB_RGBA5551, -1);
+  C3D_RenderTargetSetOutput(mainRT, GFX_TOP, GFX_LEFT, DISPLAY_TRANSFER_FLAGS);
 
   scanlines = (ScanlineInfo*) malloc(SCREEN_YSIZE_3DS * sizeof(ScanlineInfo));
   if (!scanlines)

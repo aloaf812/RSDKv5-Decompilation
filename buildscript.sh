@@ -15,8 +15,8 @@ echo "## Creating build directory"
 cd build
 
 echo "## Building"
-# cmake .. -DCMAKE_TOOLCHAIN_FILE=/opt/devkitpro/cmake/3DS.cmake -DRSDK_PATH="dependencies/v5_3DS" -DGAME_STATIC=ON
-# make -j$(nproc)
+#cmake .. -DCMAKE_TOOLCHAIN_FILE=/opt/devkitpro/cmake/3DS.cmake -DRSDK_PATH="dependencies/v5_3DS" -DGAME_STATIC=ON
+#make -j$(nproc)
 
 echo "## Done building 3DSX, build is in $(pwd)/dependencies/v5_3DS/RetroEngine.3dsx"
 
