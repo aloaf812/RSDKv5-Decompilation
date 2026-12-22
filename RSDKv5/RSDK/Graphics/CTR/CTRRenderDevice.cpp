@@ -1,4 +1,5 @@
 #include <citro3d.h>
+#include "vshader_shbin.h"
 #define SCREEN_XSIZE_3DS (400)
 #define SCREEN_YSIZE_3DS (240)
 
@@ -13,6 +14,10 @@ u64 prevFrame;
 float msElapsed;
 
 static C3D_RenderTarget* mainRT;
+
+static DVLB_s* vshader_dvlb;
+static shaderProgram_s program;
+static int uLoc_projection;
 
 #define DISPLAY_TRANSFER_FLAGS \
     (GX_TRANSFER_FLIP_VERT(0) | GX_TRANSFER_OUT_TILED(0) | GX_TRANSFER_RAW_COPY(0) | \
@@ -47,6 +52,10 @@ bool RenderDevice::Init()
   videoSettings.dimMax = 1.0;
   videoSettings.dimPercent = 1.0;
 
+  vshader_dvlb = DVLB_ParseFile((u32*)vshader_shbin, vshader_shbin_size);
+  shaderProgramInit(&program);
+  C3D_BindProgram(&program);
+
   RSDK::SetScreenSize(0, SCREEN_XSIZE_3DS, SCREEN_YSIZE_3DS);
 
   memset(screens[0].frameBuffer, 0, SCREEN_XSIZE_3DS * SCREEN_YSIZE_3DS * sizeof(uint16));
@@ -67,7 +76,7 @@ void RenderDevice::FlipScreen()
 {
   // does this thing even work?
   C3D_FrameBegin(C3D_FRAME_SYNCDRAW);
-  C3D_RenderTargetClear(mainRT, C3D_CLEAR_ALL, 0xFF0000FF, 0);
+  // C3D_RenderTargetClear(mainRT, C3D_CLEAR_ALL, 0xFF0000FF, 0);
   C3D_FrameDrawOn(mainRT);
   C3D_FrameEnd(0);
 }
@@ -78,6 +87,12 @@ void RenderDevice::Release(bool32 isRefresh)
     free(scanlines);
 
   if (!isRefresh) {
+    shaderProgramFree(&program);
+    DVLB_Free(vshader_dvlb);
+    
+    C3D_RenderTargetDelete(mainRT);
+    C3D_Fini();
+    
     gfxExit();
   }
 }
