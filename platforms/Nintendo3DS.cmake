@@ -41,7 +41,7 @@ find_program(PICASSO picasso HINTS "$ENV{DEVKITPRO}/tools/bin" REQUIRED)
 find_program(BIN2S bin2s HINTS "$ENV{DEVKITPRO}/tools/bin" REQUIRED)
 find_program(ARM_AS arm-none-eabi-as HINTS "$ENV{DEVKITARM}/bin" REQUIRED)
 
-set(VSHADER_SRC "${CMAKE_SOURCE_DIR}/RSDKv5/RSDK/Graphics/CTR/vshader.v.pica")
+set(VSHADER_SRC "${CMAKE_CURRENT_SOURCE_DIR}/RSDKv5/RSDK/Graphics/CTR/vshader.v.pica")
 set(VSHADER_BIN "${CMAKE_CURRENT_BINARY_DIR}/vshader.shbin")
 set(VSHADER_ASM "${CMAKE_CURRENT_BINARY_DIR}/vshader_shbin.s")
 set(VSHADER_HDR "${CMAKE_CURRENT_BINARY_DIR}/vshader_shbin.h")
